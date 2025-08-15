@@ -1,0 +1,335 @@
+-- Item Spawner GUI for Roblox Studio
+-- Place this script in ServerScriptService or as a LocalScript in StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ItemSpawnerGui"
+screenGui.Parent = playerGui
+
+-- Main Frame (Made smaller)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 280, 0, 220)
+mainFrame.Position = UDim2.new(0.5, -140, 0.5, -110)
+mainFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- Add corner radius
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 10)
+mainCorner.Parent = mainFrame
+
+-- Title Frame (Made smaller)
+local titleFrame = Instance.new("Frame")
+titleFrame.Name = "TitleFrame"
+titleFrame.Size = UDim2.new(1, 0, 0, 45)
+titleFrame.Position = UDim2.new(0, 0, 0, 0)
+titleFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+titleFrame.BorderSizePixel = 0
+titleFrame.Parent = mainFrame
+
+-- Title corner radius (top only)
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 10)
+titleCorner.Parent = titleFrame
+
+-- Fix bottom corners of title
+local titleBottom = Instance.new("Frame")
+titleBottom.Size = UDim2.new(1, 0, 0, 10)
+titleBottom.Position = UDim2.new(0, 0, 1, -10)
+titleBottom.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+titleBottom.BorderSizePixel = 0
+titleBottom.Parent = titleFrame
+
+-- Title Text (Smaller font)
+local titleText = Instance.new("TextLabel")
+titleText.Name = "TitleText"
+titleText.Size = UDim2.new(1, -16, 1, 0)
+titleText.Position = UDim2.new(0, 8, 0, 0)
+titleText.BackgroundTransparency = 1
+titleText.Text = "ITEM SPAWNER"
+titleText.TextColor3 = Color3.fromRGB(0, 255, 127)
+titleText.TextScaled = true
+titleText.Font = Enum.Font.GothamBold
+titleText.Parent = titleFrame
+
+-- Content Frame (Adjusted for smaller size)
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "ContentFrame"
+contentFrame.Size = UDim2.new(1, -30, 1, -80)
+contentFrame.Position = UDim2.new(0, 15, 0, 55)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+-- Item Name Frame (Made smaller)
+local itemNameFrame = Instance.new("Frame")
+itemNameFrame.Name = "ItemNameFrame"
+itemNameFrame.Size = UDim2.new(1, 0, 0, 60)
+itemNameFrame.Position = UDim2.new(0, 0, 0, 0)
+itemNameFrame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+itemNameFrame.BorderSizePixel = 0
+itemNameFrame.Parent = contentFrame
+
+local itemCorner = Instance.new("UICorner")
+itemCorner.CornerRadius = UDim.new(0, 6)
+itemCorner.Parent = itemNameFrame
+
+-- Item Name Text
+local itemNameText = Instance.new("TextLabel")
+itemNameText.Name = "ItemNameText"
+itemNameText.Size = UDim2.new(1, -16, 1, 0)
+itemNameText.Position = UDim2.new(0, 8, 0, 0)
+itemNameText.BackgroundTransparency = 1
+itemNameText.Text = "Item Name"
+itemNameText.TextColor3 = Color3.fromRGB(150, 150, 150)
+itemNameText.TextScaled = true
+itemNameText.Font = Enum.Font.Gotham
+itemNameText.TextXAlignment = Enum.TextXAlignment.Center
+itemNameText.TextYAlignment = Enum.TextYAlignment.Center
+itemNameText.Parent = itemNameFrame
+
+-- Button Frame (Made smaller)
+local buttonFrame = Instance.new("Frame")
+buttonFrame.Name = "ButtonFrame"
+buttonFrame.Size = UDim2.new(1, 0, 0, 40)
+buttonFrame.Position = UDim2.new(0, 0, 0, 70)
+buttonFrame.BackgroundTransparency = 1
+buttonFrame.Parent = contentFrame
+
+-- Open Button
+local openButton = Instance.new("TextButton")
+openButton.Name = "OpenButton"
+openButton.Size = UDim2.new(0.45, -3, 1, 0)
+openButton.Position = UDim2.new(0, 0, 0, 0)
+openButton.BackgroundColor3 = Color3.fromRGB(0, 162, 255)
+openButton.BorderSizePixel = 0
+openButton.Text = "Open"
+openButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+openButton.TextScaled = true
+openButton.Font = Enum.Font.GothamBold
+openButton.Parent = buttonFrame
+
+local openCorner = Instance.new("UICorner")
+openCorner.CornerRadius = UDim.new(0, 5)
+openCorner.Parent = openButton
+
+-- Spawn Button (Changed from "Spawner" to "Spawn")
+local spawnButton = Instance.new("TextButton")
+spawnButton.Name = "SpawnButton"
+spawnButton.Size = UDim2.new(0.45, -3, 1, 0)
+spawnButton.Position = UDim2.new(0.55, 3, 0, 0)
+spawnButton.BackgroundColor3 = Color3.fromRGB(0, 162, 255)
+spawnButton.BorderSizePixel = 0
+spawnButton.Text = "Spawn"
+spawnButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+spawnButton.TextScaled = true
+spawnButton.Font = Enum.Font.GothamBold
+spawnButton.Parent = buttonFrame
+
+local spawnCorner = Instance.new("UICorner")
+spawnCorner.CornerRadius = UDim.new(0, 5)
+spawnCorner.Parent = spawnButton
+
+-- Close Button (Made smaller)
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.Size = UDim2.new(0, 60, 0, 28)
+closeButton.Position = UDim2.new(0.5, -30, 1, -38)
+closeButton.BackgroundColor3 = Color3.fromRGB(255, 59, 59)
+closeButton.BorderSizePixel = 0
+closeButton.Text = "Close"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.TextScaled = true
+closeButton.Font = Enum.Font.GothamBold
+closeButton.Parent = mainFrame
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 5)
+closeCorner.Parent = closeButton
+
+-- Button Animations
+local function createButtonAnimation(button, hoverColor, normalColor)
+    local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    
+    button.MouseEnter:Connect(function()
+        local tween = TweenService:Create(button, tweenInfo, {BackgroundColor3 = hoverColor})
+        tween:Play()
+    end)
+    
+    button.MouseLeave:Connect(function()
+        local tween = TweenService:Create(button, tweenInfo, {BackgroundColor3 = normalColor})
+        tween:Play()
+    end)
+end
+
+-- Add animations to buttons
+createButtonAnimation(openButton, Color3.fromRGB(30, 144, 255), Color3.fromRGB(0, 162, 255))
+createButtonAnimation(spawnButton, Color3.fromRGB(30, 144, 255), Color3.fromRGB(0, 162, 255))
+createButtonAnimation(closeButton, Color3.fromRGB(255, 30, 30), Color3.fromRGB(255, 59, 59))
+
+-- Items List
+local items = {
+    -- Knives
+    "Default Knife", "Scratch", "Shadow", "Saw", "Fang", "Chill", "Heat", "Laser", "Shark", "Tides", 
+    "Luger", "Old Glory", "Amerika", "Cookie Blade", "Ginger Blade", "Peppermint", "Sugar", "Candy", 
+    "Flames", "Icebreaker", "Pixel", "Blaster", "Deathshard", "Elderwood Scythe", "Harvester", 
+    "Ice Dragon", "Fire Dragon", "Batwing", "Chroma Laser", "Chroma Heat", "Chroma Fang", "Lightbringer",
+    "Darkbringer", "Eternal", "Gemstone", "Prismatic", "Rainbow", "Snowflake", "Frost Saber", "Jinglegun",
+    "Minty", "Green Luger", "Red Luger", "Slasher", "Spider", "Web", "Phantom", "Boneblade", "Ghostblade",
+    
+    -- Guns
+    "Default Gun", "Revolver", "Tommy Gun", "Laser Gun", "Shark Gun", "Tides Gun", "Luger Gun", 
+    "Old Glory Gun", "Amerika Gun", "Cookie Gun", "Ginger Gun", "Peppermint Gun", "Sugar Gun", 
+    "Candy Gun", "Flames Gun", "Icebreaker Gun", "Pixel Gun", "Blaster Gun", "Deathshard Gun", 
+    "Elderwood Revolver", "Ice Dragon Gun", "Fire Dragon Gun", "Batwing Gun", "Chroma Laser Gun", 
+    "Chroma Heat Gun", "Chroma Fang Gun", "Lightbringer Gun", "Darkbringer Gun", "Eternal Gun", 
+    "Gemstone Gun", "Prismatic Gun", "Rainbow Gun", "Snowflake Gun", "Frost Gun", "Jinglegun Gun",
+    "Minty Gun", "Green Luger Gun", "Red Luger Gun", "Slasher Gun", "Spider Gun", "Web Gun"
+}
+
+local selectedItem = "Item Name"
+
+-- Create Items List Frame (initially hidden, made smaller)
+local itemsListFrame = Instance.new("ScrollingFrame")
+itemsListFrame.Name = "ItemsListFrame"
+itemsListFrame.Size = UDim2.new(1, 0, 0, 120)
+itemsListFrame.Position = UDim2.new(0, 0, 0, 120)
+itemsListFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+itemsListFrame.BorderSizePixel = 0
+itemsListFrame.Visible = false
+itemsListFrame.ScrollBarThickness = 6
+itemsListFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 162, 255)
+itemsListFrame.Parent = contentFrame
+
+local itemsCorner = Instance.new("UICorner")
+itemsCorner.CornerRadius = UDim.new(0, 6)
+itemsCorner.Parent = itemsListFrame
+
+-- Create UIListLayout for items
+local listLayout = Instance.new("UIListLayout")
+listLayout.SortOrder = Enum.SortOrder.Name
+listLayout.Padding = UDim.new(0, 1)
+listLayout.Parent = itemsListFrame
+
+-- Function to create item buttons (Made smaller)
+local function createItemButtons()
+    for _, itemName in pairs(items) do
+        local itemButton = Instance.new("TextButton")
+        itemButton.Name = itemName
+        itemButton.Size = UDim2.new(1, -8, 0, 24)
+        itemButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        itemButton.BorderSizePixel = 0
+        itemButton.Text = itemName
+        itemButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        itemButton.TextScaled = true
+        itemButton.Font = Enum.Font.Gotham
+        itemButton.Parent = itemsListFrame
+        
+        local itemCorner = Instance.new("UICorner")
+        itemCorner.CornerRadius = UDim.new(0, 3)
+        itemCorner.Parent = itemButton
+        
+        -- Button hover effect
+        createButtonAnimation(itemButton, Color3.fromRGB(90, 90, 90), Color3.fromRGB(70, 70, 70))
+        
+        -- Button click event
+        itemButton.MouseButton1Click:Connect(function()
+            selectedItem = itemName
+            itemNameText.Text = selectedItem
+            itemNameText.TextColor3 = Color3.fromRGB(255, 255, 255)
+            itemsListFrame.Visible = false
+            
+            -- Change Open button back to "Open"
+            openButton.Text = "Open"
+            
+            -- Brief green flash effect
+            local originalColor = itemNameText.TextColor3
+            itemNameText.TextColor3 = Color3.fromRGB(0, 255, 127)
+            
+            local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+            local flashTween = TweenService:Create(itemNameText, tweenInfo, {
+                TextColor3 = Color3.fromRGB(255, 255, 255)
+            })
+            flashTween:Play()
+        end)
+    end
+    
+    -- Update canvas size
+    itemsListFrame.CanvasSize = UDim2.new(0, 0, 0, #items * 25)
+end
+
+createItemButtons()
+
+-- Button Functions
+openButton.MouseButton1Click:Connect(function()
+    itemsListFrame.Visible = not itemsListFrame.Visible
+    if itemsListFrame.Visible then
+        openButton.Text = "Close List"
+    else
+        openButton.Text = "Open"
+    end
+end)
+
+spawnButton.MouseButton1Click:Connect(function()
+    if selectedItem ~= "Item Name" then
+        print("Spawning item: " .. selectedItem)
+        -- Add your item spawning logic here
+        -- Example: spawn the selected item in the game
+    else
+        print("Please select an item first!")
+    end
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+-- Make the GUI draggable (Mobile & PC compatible)
+local UserInputService = game:GetService("UserInputService")
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+local function update(input)
+    local delta = input.Position - dragStart
+    mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+titleFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+titleFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        if dragging then
+            update(input)
+        end
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch then
+        if dragging then
+            update(input)
+        end
+    end
+end)
